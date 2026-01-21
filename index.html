@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Greatest Scheduler</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <i class="fa-solid fa-wrench" style="color: #60a5fa; font-size: 1.5rem;"></i>
+                <h1>The Greatest <span>Scheduler</span></h1>
+            </div>
+            
+            <div class="view-switcher">
+                <button id="calendarViewBtn" class="btn btn-switch active" onclick="switchView('calendar')">
+                    <i class="fa-regular fa-calendar"></i> Calendar
+                </button>
+                <button id="listViewBtn" class="btn btn-switch" onclick="switchView('list')">
+                    <i class="fa-solid fa-list-ul"></i> List
+                </button>
+            </div>
+            <div class="header-controls">
+                <button id="todayBtn" class="btn btn-nav">Today</button>
+                <div class="month-nav">
+                    <button id="prevMonthBtn" class="btn-icon"><i class="fa-solid fa-chevron-left"></i></button>
+                    <span id="currentMonthDisplay">January 2026</span>
+                    <button id="nextMonthBtn" class="btn-icon"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                <button onclick="openModal()" class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>New Job</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Calendar View Container -->
+    <div id="calendarViewContainer">
+        <!-- Calendar Header (Days of Week) -->
+        <div class="calendar-header">
+            <div class="day-names">
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+            </div>
+        </div>
+
+        <!-- Calendar Grid -->
+        <div id="calendarGrid" class="calendar-grid">
+            <!-- Days will be injected here by JS -->
+        </div>
+    </div>
+
+    <!-- List View Container (Hidden by default) -->
+    <div id="listViewContainer" class="list-view-container hidden">
+        <div class="list-header">
+            <div class="col-date">Date & Time</div>
+            <div class="col-details">Job Details</div>
+            <div class="col-status">Status</div>
+            <div class="col-actions">Actions</div>
+        </div>
+        <div id="listGrid" class="list-grid">
+            <!-- List items will be injected here -->
+        </div>
+        <div id="emptyListState" class="empty-state hidden">
+            <i class="fa-regular fa-calendar-xmark"></i>
+            <p>No jobs scheduled for this month.</p>
+            <button onclick="openModal()" class="btn btn-primary btn-sm">Add First Job</button>
+        </div>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div id="appointmentModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modalTitle">New Appointment</h2>
+                <button onclick="closeModal()" class="close-btn">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <form id="appointmentForm">
+                <div class="form-body">
+                    <input type="hidden" id="appointmentId">
+                    
+                    <div class="form-group">
+                        <label>Customer Name</label>
+                        <input type="text" id="customerName" required class="form-input" placeholder="e.g. John Doe">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Address</label>
+                        <div class="input-with-icon">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <input type="text" id="address" required class="form-input" placeholder="123 Main St">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" id="appointmentDate" required class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Time</label>
+                            <input type="time" id="appointmentTime" required class="form-input">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Service Type</label>
+                            <select id="serviceType" class="form-input">
+                                <option value="Leak Repair">Leak Repair</option>
+                                <option value="Clog Removal">Clog Removal</option>
+                                <option value="Pipe Install">Pipe Installation</option>
+                                <option value="Water Heater">Water Heater</option>
+                                <option value="Inspection">General Inspection</option>
+                                <option value="Emergency">Emergency</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="status" class="form-input">
+                                <option value="scheduled">Scheduled</option>
+                                <option value="urgent">Urgent</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea id="notes" rows="2" class="form-input" placeholder="Gate code, specific issue, etc..."></textarea>
+                    </div>
+
+                    <div class="form-footer">
+                        <button type="button" id="deleteBtn" onclick="deleteAppointment()" class="btn btn-danger hidden">Delete</button>
+                        <div class="form-actions">
+                            <button type="button" onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Save Job</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast">
+        <i class="fa-solid fa-check-circle"></i>
+        <span id="toastMessage">Action successful</span>
+    </div>
+
+    <!-- External Script -->
+    <script src="script.js"></script>
+</body>
+</html>
